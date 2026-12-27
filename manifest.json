@@ -1,5 +1,5 @@
 {
-  "name": "Ağıllı Şəkil-PDF Çevirici",
+  "id": "/agilli-pdf/", "name": "Ağıllı Şəkil-PDF Çevirici",
   "short_name": "Ağıllı PDF",
   "start_url": "/agilli-pdf/",
   "scope": "/agilli-pdf/",
