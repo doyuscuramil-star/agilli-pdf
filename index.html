@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ağıllı Şəkil-PDF Çevirici</title>
+<link rel="manifest" href="manifest.json">
+<script src="https://jsdelivr.net"></script>
+<script src="https://cloudflare.com"></script>
+<style>
+body{background:#0f172a;color:#f8fafc;font-family:sans-serif;margin:0;padding:16px}
+h1{font-size:20px;text-align:center;color:#38bdf8}
+.btn{width:100%;padding:14px;margin:8px 0;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
+.btn-blue{background:#0284c7;color:#fff}
+.btn-purple{background:#7c3aed;color:#fff}
+.btn-green{background:#16a34a;color:#fff}
+#status{text-align:center;margin:10px 0;color:#fbbf24;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.card{background:#1e293b;padding:8px;border-radius:8px;text-align:center;position:relative}
+.card img{width:100%;height:140px;object-fit:cover;border-radius:6px}
+.badge{position:absolute;top:12px;left:12px;background:#0284c7;padding:3px 8px;border-radius:6px;font-size:12px}
+.controls{display:flex;justify-content:space-between;margin-top:6px}
+.controls button{background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:6px}
+</style>
+</head>
+<body>
+<h1>Ağıllı Şəkil-PDF Çevirici</h1>
+<input type="file" id="files" multiple accept="image/*" style="display:none">
+<button class="btn btn-blue" onclick="document.getElementById('files').click()">+ Limitsiz Şəkil Seç</button>
+<button class="btn btn-purple" onclick="autoSort()">✨ Mətnə/Nömrəyə Görə Avtomatik Sırala</button>
+<button class="btn btn-green" onclick="makePDF()">📄 PDF Yarat və Yüklə</button>
+<div id="status"></div>
+<div class="grid" id="list"></div>
+<script>
+let items=[];
+document.getElementById('files').onchange=async e=>{
+  for(let f of e.target.files){
+    let url=await new Promise(r=>{let rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(f)});
+    items.push({url,name:f.name,page:999999,text:''});
+  }
+  render();
+};
+function render(){
+  const l=document.getElementById('list');l.innerHTML='';
+  items.forEach((it,i)=>{
+    l.innerHTML+=`<div class="card"><span class="badge">#${i+1} ${it.page<999999?'(Səh '+it.page+')':''}</span><img src="${it.url}"><div class="controls"><button onclick="move(${i},-1)">◀</button><button onclick="del(${i})">🗑</button><button onclick="move(${i},1)">▶</button></div></div>`;
+  });
+}
+function move(i,d){let j=i+d;if(j>=0&&j<items.length){[items[i],items[j]]=[items[j],items[i]];render();}}
+function del(i){items.splice(i,1);render();}
+async function autoSort(){
+  if(!items.length)return;
+  const st=document.getElementById('status');
+  for(let i=0;i<items.length;i++){
+    st.innerText=`Oxunur: ${i+1} / ${items.length}...`;
+    const res=await Tesseract.recognize(items[i].url,'eng+aze');
+    const txt=res.data.text;items[i].text=txt;
+    const nums=txt.match(/\b\d{1,4}\b/g);
+    if(nums)items[i].page=parseInt(nums[nums.length-1]);
+  }
+  items.sort((a,b)=>a.page-b.page);
+  st.innerText='Sıralama tamamlandı!';render();
+}
+async function makePDF(){
+  if(!items.length)return;
+  const st=document.getElementById('status');st.innerText='PDF hazırlanır...';
+  const {jsPDF}=window.jspdf;const pdf=new jsPDF();
+  for(let i=0;i<items.length;i++){
+    if(i>0)pdf.addPage();
+    const img=new Image();img.src=items[i].url;await new Promise(r=>img.onload=r);
+    const w=pdf.internal.pageSize.getWidth(),h=(img.height*w)/img.width;
+    pdf.addImage(items[i].url,'JPEG',0,0,w,h);
+  }
+  pdf.save('agilli-sened.pdf');st.innerText='PDF yükləndi!';
+}
+</script>
+</body>
+</html>
