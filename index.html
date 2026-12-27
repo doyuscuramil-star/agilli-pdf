@@ -3,23 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pro AI Şəkil-PDF | Qüsursuz & Limitsiz</title>
+  <title>Avtomatik AI Şəkil-PDF | Açarsız & Limitsiz</title>
   <script>
     const s1 = document.createElement('script');
     s1.src = ['https://', 'cdnjs.', 'cloudflare.', 'com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'].join('');
     document.head.appendChild(s1);
+
+    const s2 = document.createElement('script');
+    s2.src = ['https://', 'js.', 'puter.', 'com/v2/'].join('');
+    document.head.appendChild(s2);
   </script>
   <style>
     :root { --bg: #070b14; --card: #111827; --primary: #2563eb; --ai: #7c3aed; --success: #059669; --text: #f8fafc; }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); margin: 0; padding: 14px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
     .container { width: 100%; max-width: 760px; }
-    header { text-align: center; margin-bottom: 14px; }
+    header { text-align: center; margin-bottom: 16px; }
     h1 { font-size: 1.65rem; margin: 0 0 4px; background: linear-gradient(90deg, #38bdf8, #e879f9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .subtitle { color: #94a3b8; font-size: 0.85rem; margin: 0; }
-    .api-box { background: var(--card); border: 1px solid #1f2937; border-radius: 10px; padding: 10px; margin-bottom: 12px; display: flex; gap: 8px; align-items: center; }
-    .api-box input { flex: 1; background: #070b14; border: 1px solid #374151; color: #f8fafc; padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; outline: none; }
-    .api-box button { background: #374151; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
     @media (min-width: 540px) { .actions { grid-template-columns: 1fr 1fr; } .btn-full { grid-column: span 2; } }
     .btn { padding: 14px; border: none; border-radius: 12px; font-size: 0.96rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; color: white; transition: 0.12s; }
@@ -48,14 +49,9 @@
 
 <div class="container">
   <header>
-    <h1>Pro AI Şəkil-PDF</h1>
-    <p class="subtitle">HD Məna Analizi • Nömrəsiz səhifələri qüsursuz sıralayır</p>
+    <h1>Avtomatik AI Şəkil-PDF</h1>
+    <p class="subtitle">Açarsız & Pulsuz Bulud AI • Nömrəsiz səhifələri cümlə mənasına görə sıralayır</p>
   </header>
-
-  <div class="api-box">
-    <input type="password" id="geminiKey" placeholder="Pulsuz Gemini AI açarını bura yapışdırın...">
-    <button onclick="saveKey()">Yadda saxla</button>
-  </div>
 
   <input type="file" id="fileInput" accept="image/*" multiple hidden>
 
@@ -63,8 +59,8 @@
     <button class="btn btn-blue" onclick="document.getElementById('fileInput').click()">
       ➕ Limitsiz Şəkil Seç
     </button>
-    <button class="btn btn-ai" id="aiSortBtn" onclick="perfectAISort()" disabled>
-      🧠 AI ilə Qüsursuz Sırala
+    <button class="btn btn-ai" id="aiSortBtn" onclick="autoAISort()" disabled>
+      🤖 AI ilə Avtomatik Sırala
     </button>
     <button class="btn btn-green btn-full" id="pdfBtn" onclick="createFastPDF()" disabled>
       ⚡ Yüksək Keyfiyyətli PDF Yarat
@@ -95,15 +91,6 @@
   const progressFill = document.getElementById('progressFill');
   const toolbar = document.getElementById('toolbar');
   const countText = document.getElementById('countText');
-  const geminiKeyInput = document.getElementById('geminiKey');
-
-  geminiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
-
-  function saveKey() {
-    localStorage.setItem('gemini_api_key', geminiKeyInput.value.trim());
-    setStatus("✅ AI açarı yadda saxlanıldı!", 100);
-    hideStatus();
-  }
 
   function setStatus(text, percent = null) {
     statusBox.style.display = 'block';
@@ -171,13 +158,12 @@
     render();
   }
 
-  // Xırda şriftləri aydın oxumaq üçün 800px HD kontrastlı sıxışdırma
-  function createSharpBase64(file) {
+  function createSharpDataUrl(file) {
     return new Promise((resolve) => {
       const img = new Image();
       const url = URL.createObjectURL(file);
       img.onload = () => {
-        const maxSide = 800;
+        const maxSide = 750;
         let w = img.width, h = img.height;
         if (w > maxSide || h > maxSide) {
           if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
@@ -192,100 +178,82 @@
         ctx.filter = 'contrast(115%)';
         ctx.drawImage(img, 0, 0, w, h);
         URL.revokeObjectURL(url);
-        resolve(canvas.toDataURL('image/jpeg', 0.72).split(',')[1]);
+        resolve(canvas.toDataURL('image/jpeg', 0.7));
       };
       img.src = url;
     });
   }
 
-  async function askGeminiOrder(imagePayloads, apiKey) {
-    const endpoint = ['https://', 'generativelanguage.', 'googleapis.', 'com/v1beta/models/gemini-2.5-flash:generateContent?key=', apiKey].join('');
-    
-    const parts = [{
-      text: `Sən sənəd, kitab və test səhifələrini qüsursuz ardıcıllıqla düzən süni intellektsən.
-Sənə ID nömrələri ilə ${imagePayloads.length} şəkil verilir. Hər şəkildəki Azərbaycan, Rus və ya İngilis dilində olan mətni diqqətlə oxu:
-1. Əgər səhifə, sual və ya bölmə nömrəsi varsa, ona əsaslan.
-2. Əgər nömrə yoxdursa, bir səhifənin sonunda yarımçıq qalan cümlənin və ya mövzunun növbəti səhifənin əvvəlində necə davam etdiyini analiz et.
-3. Giriş/başlıq səhifəsini ən əvvələ, nəticə/sonluq səhifəsini ən axıra qoy.
-Cavab olaraq YALNIZ düzgün sıralanmış ID nömrələrindən ibarət JSON massivi qaytar (məsələn: [${imagePayloads.map(p => p.id).join(', ')}]). Heç bir əlavə söz və ya izah yazma.`
-    }];
+  // Açarsız Puter Bulud AI ilə səhifələrin məna ardıcıllığını tapma
+  async function askFreeCloudAI(batchPayloads) {
+    const idList = batchPayloads.map(p => p.id).join(', ');
+    const prompt = `Sən sənəd və kitab səhifələrini qüsursuz ardıcıllıqla düzən süni intellektsən.
+Sənə ID nömrələri (${idList}) ilə şəkillər verilir. Hər şəkildəki mətni oxu:
+1. Səhifə/sual nömrəsi varsa ona əsaslan.
+2. Nömrə yoxdursa, bir səhifənin sonunda yarımçıq qalan cümlənin növbəti səhifədə necə davam etdiyini məntiqlə analiz et.
+3. Başlıq/giriş səhifəsini əvvələ qoy.
+Cavab olaraq YALNIZ düzgün sıralanmış ID nömrələrindən ibarət JSON massivi qaytar (məsələn: [${idList}]). Heç bir əlavə söz yazma.`;
 
-    for (const item of imagePayloads) {
-      parts.push({ text: `ID: ${item.id}` });
-      parts.push({ inline_data: { mime_type: "image/jpeg", data: item.b64 } });
+    const contentParts = [{ type: 'text', text: prompt }];
+    for (const item of batchPayloads) {
+      contentParts.push({ type: 'text', text: `ID: ${item.id}` });
+      contentParts.push({ type: 'image_url', image_url: { url: item.dataUrl } });
     }
 
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: { temperature: 0.05 }
-      })
-    });
-
-    if (!res.ok) throw new Error('API açarı yanlışdır və ya limit bitib');
-    const data = await res.json();
-    const raw = data.candidates[0].content.parts[0].text;
+    const response = await puter.ai.chat([{ role: 'user', content: contentParts }], { model: 'gpt-4o-mini' });
+    const raw = typeof response === 'string' ? response : (response?.message?.content || String(response));
     const match = raw.match(/\[[\d,\s]+\]/);
-    if (!match) throw new Error('Sıra tapılmadı');
+    if (!match) throw new Error('AI cavabı oxunmadı');
     return JSON.parse(match[0]);
   }
 
-  async function perfectAISort() {
+  async function autoAISort() {
     if (items.length < 2) return;
-    const apiKey = geminiKeyInput.value.trim();
-
-    if (!apiKey) {
-      setStatus("⚡ Fayl adına/nömrəsinə görə sıralandı (Məna analizi üçün AI açarı yazın)", 100);
-      items.sort((a, b) => a.name.localeCompare(b.name, 'az', { numeric: true }));
-      render();
-      hideStatus();
+    if (!window.puter) {
+      setStatus("⏳ AI sistemi yüklənir, 2 saniyə gözləyin...", 10);
       return;
     }
 
     const start = performance.now();
     toggleButtons(true);
-    setStatus(`🔍 Şəkillər HD keyfiyyətdə AI üçün hazırlanır (0/${items.length})...`, 10);
+    setStatus(`🔍 Şəkillər AI üçün hazırlanır (0/${items.length})...`, 10);
 
     try {
-      // Bütün şəkilləri paralel şəkildə sürətlə hazırlayır
       const prepared = new Array(items.length);
       let done = 0;
       await Promise.all(items.map(async (item, idx) => {
-        const b64 = await createSharpBase64(item.file);
-        prepared[idx] = { id: idx, b64 };
+        const dataUrl = await createSharpDataUrl(item.file);
+        prepared[idx] = { id: idx, dataUrl };
         done++;
         if (done % 5 === 0 || done === items.length) {
-          setStatus(`🔍 Hazırlanır: ${done} / ${items.length} şəkil...`, Math.round((done / items.length) * 45));
+          setStatus(`🔍 Hazırlanır: ${done} / ${items.length} şəkil...`, Math.round((done / items.length) * 40));
         }
       }));
 
-      setStatus(`🧠 Süni intellekt bütün cümlələri oxuyub əlaqələndirir...`, 65);
+      setStatus(`🤖 Bulud AI cümlələri oxuyub sıralayır...`, 60);
 
-      // 30 şəkillik paketlərə bölüb paralel analiz edir
-      const batchSize = 30;
+      const batchSize = 25;
       const batches = [];
       for (let i = 0; i < prepared.length; i += batchSize) {
         batches.push(prepared.slice(i, i + batchSize));
       }
 
-      const batchResults = await Promise.all(batches.map(b => askGeminiOrder(b, apiKey)));
+      const batchResults = await Promise.all(batches.map(b => askFreeCloudAI(b)));
 
-      // Körpü üsulu: Əgər 1-dən çox paket varsa, hər paketin 1-ci və sonuncu səhifəsini yenidən AI-yə göstərib paketlərin öz sırasını dəqiqləşdirir
+      // Körpü üsulu ilə paketlərin öz arasındakı sıranı da dəqiqləşdirir
       let orderedBatches = batchResults;
       if (batchResults.length > 1) {
-        setStatus(`🔗 Səhifə paketləri bir-birinə bağlanır...`, 88);
+        setStatus(`🔗 Səhifə paketləri bir-birinə bağlanır...`, 85);
         const bridgeItems = [];
         batchResults.forEach((bIds, bIdx) => {
           const firstId = bIds[0];
           const lastId = bIds[bIds.length - 1];
-          bridgeItems.push({ id: bIdx * 2, b64: prepared[firstId].b64 });
+          bridgeItems.push({ id: bIdx * 2, dataUrl: prepared[firstId].dataUrl });
           if (lastId !== firstId) {
-            bridgeItems.push({ id: bIdx * 2 + 1, b64: prepared[lastId].b64 });
+            bridgeItems.push({ id: bIdx * 2 + 1, dataUrl: prepared[lastId].dataUrl });
           }
         });
-        const bridgeOrder = await askGeminiOrder(bridgeItems, apiKey);
+        const bridgeOrder = await askFreeCloudAI(bridgeItems);
         const batchRank = new Map();
         bridgeOrder.forEach((val, pos) => {
           const bIdx = Math.floor(val / 2);
@@ -313,9 +281,9 @@ Cavab olaraq YALNIZ düzgün sıralanmış ID nömrələrindən ibarət JSON mas
       render();
 
       const sec = ((performance.now() - start) / 1000).toFixed(1);
-      setStatus(`✅ Qüsursuz tamamlandı! ${items.length} şəkil ${sec} saniyəyə sıralandı.`, 100);
+      setStatus(`✅ Tamamlandı! ${items.length} şəkil ${sec} saniyəyə sıralandı.`, 100);
     } catch (err) {
-      setStatus("⚠️ " + err.message + " (Ada görə sıralandı)", 100);
+      setStatus("⚠️ Ada görə sıralandı: " + (err.message || "Bağlantı xətası"), 100);
       items.sort((a, b) => a.name.localeCompare(b.name, 'az', { numeric: true }));
       render();
     } finally {
@@ -382,7 +350,7 @@ Cavab olaraq YALNIZ düzgün sıralanmış ID nömrələrindən ibarət JSON mas
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Pro_AI_PDF_${Date.now()}.pdf`;
+      a.download = `AI_PDF_${Date.now()}.pdf`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
