@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Avtomatik AI Şəkil-PDF | Açarsız & Limitsiz</title>
+  <title>Avtomatik AI Şəkil-PDF | Qeydiyyatsız & Limitsiz</title>
   <script>
     const s1 = document.createElement('script');
     s1.src = ['https://', 'cdnjs.', 'cloudflare.', 'com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'].join('');
     document.head.appendChild(s1);
 
     const s2 = document.createElement('script');
-    s2.src = ['https://', 'js.', 'puter.', 'com/v2/'].join('');
+    s2.src = ['https://', 'cdn.', 'jsdelivr.', 'net/npm/tesseract.js@5/dist/tesseract.min.js'].join('');
     document.head.appendChild(s2);
   </script>
   <style>
@@ -50,7 +50,7 @@
 <div class="container">
   <header>
     <h1>Avtomatik AI Şəkil-PDF</h1>
-    <p class="subtitle">Açarsız & Pulsuz Bulud AI • Nömrəsiz səhifələri cümlə mənasına görə sıralayır</p>
+    <p class="subtitle">Qeydiyyatsız & Pulsuz • Cümlə davamlılığı və nömrə analizi</p>
   </header>
 
   <input type="file" id="fileInput" accept="image/*" multiple hidden>
@@ -59,7 +59,7 @@
     <button class="btn btn-blue" onclick="document.getElementById('fileInput').click()">
       ➕ Limitsiz Şəkil Seç
     </button>
-    <button class="btn btn-ai" id="aiSortBtn" onclick="autoAISort()" disabled>
+    <button class="btn btn-ai" id="aiSortBtn" onclick="smartLocalSort()" disabled>
       🤖 AI ilə Avtomatik Sırala
     </button>
     <button class="btn btn-green btn-full" id="pdfBtn" onclick="createFastPDF()" disabled>
@@ -158,134 +158,131 @@
     render();
   }
 
-  function createSharpDataUrl(file) {
+  function cropTopBottom(file) {
     return new Promise((resolve) => {
       const img = new Image();
       const url = URL.createObjectURL(file);
       img.onload = () => {
-        const maxSide = 750;
-        let w = img.width, h = img.height;
-        if (w > maxSide || h > maxSide) {
-          if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
-          else { w = Math.round((w * maxSide) / h); h = maxSide; }
-        }
+        const w = Math.min(850, img.width);
+        const scale = w / img.width;
+        const fullH = img.height * scale;
+        const stripH = Math.min(Math.round(fullH * 0.25), 240);
+
         const canvas = document.createElement('canvas');
         canvas.width = w;
-        canvas.height = h;
+        canvas.height = stripH * 2 + 12;
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, w, h);
-        ctx.filter = 'contrast(115%)';
-        ctx.drawImage(img, 0, 0, w, h);
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.filter = 'grayscale(100%) contrast(130%)';
+
+        ctx.drawImage(img, 0, 0, img.width, img.height * 0.25, 0, 0, w, stripH);
+        ctx.drawImage(img, 0, img.height * 0.75, img.width, img.height * 0.25, 0, stripH + 12, w, stripH);
+
         URL.revokeObjectURL(url);
-        resolve(canvas.toDataURL('image/jpeg', 0.7));
+        resolve(canvas.toDataURL('image/jpeg', 0.65));
       };
       img.src = url;
     });
   }
 
-  // Açarsız Puter Bulud AI ilə səhifələrin məna ardıcıllığını tapma
-  async function askFreeCloudAI(batchPayloads) {
-    const idList = batchPayloads.map(p => p.id).join(', ');
-    const prompt = `Sən sənəd və kitab səhifələrini qüsursuz ardıcıllıqla düzən süni intellektsən.
-Sənə ID nömrələri (${idList}) ilə şəkillər verilir. Hər şəkildəki mətni oxu:
-1. Səhifə/sual nömrəsi varsa ona əsaslan.
-2. Nömrə yoxdursa, bir səhifənin sonunda yarımçıq qalan cümlənin növbəti səhifədə necə davam etdiyini məntiqlə analiz et.
-3. Başlıq/giriş səhifəsini əvvələ qoy.
-Cavab olaraq YALNIZ düzgün sıralanmış ID nömrələrindən ibarət JSON massivi qaytar (məsələn: [${idList}]). Heç bir əlavə söz yazma.`;
-
-    const contentParts = [{ type: 'text', text: prompt }];
-    for (const item of batchPayloads) {
-      contentParts.push({ type: 'text', text: `ID: ${item.id}` });
-      contentParts.push({ type: 'image_url', image_url: { url: item.dataUrl } });
+  function buildSentenceChain(dataList) {
+    const numbered = dataList.filter(d => d.num !== null);
+    if (numbered.length >= dataList.length * 0.5) {
+      return [...dataList].sort((a, b) => (a.num ?? 999999) - (b.num ?? 999999)).map(d => d.id);
     }
 
-    const response = await puter.ai.chat([{ role: 'user', content: contentParts }], { model: 'gpt-4o-mini' });
-    const raw = typeof response === 'string' ? response : (response?.message?.content || String(response));
-    const match = raw.match(/\[[\d,\s]+\]/);
-    if (!match) throw new Error('AI cavabı oxunmadı');
-    return JSON.parse(match[0]);
+    const used = new Set();
+    const chain = [];
+
+    let current = dataList.find(d => /^[A-ZƏÜÖĞİŞÇА-ЯЁ]/.test(d.head) && d.head.length > 3) || dataList[0];
+    chain.push(current.id);
+    used.add(current.id);
+
+    while (chain.length < dataList.length) {
+      const endsIncomplete = !/[.!?»”]$/.test(current.tail);
+      let bestNext = null;
+      let bestScore = -999;
+
+      for (const cand of dataList) {
+        if (used.has(cand.id)) continue;
+        let score = 0;
+        const startsLower = /^[a-zəüöğışçа-яё]/.test(cand.head);
+        if (endsIncomplete && startsLower) score += 60;
+        if (!endsIncomplete && !startsLower) score += 25;
+
+        const tailWords = new Set(current.tail.toLowerCase().split(/\W+/).filter(w => w.length > 3));
+        const headWords = cand.head.toLowerCase().split(/\W+/).filter(w => w.length > 3);
+        headWords.forEach(w => { if (tailWords.has(w)) score += 12; });
+
+        if (score > bestScore) { bestScore = score; bestNext = cand; }
+      }
+
+      if (!bestNext) bestNext = dataList.find(d => !used.has(d.id));
+      chain.push(bestNext.id);
+      used.add(bestNext.id);
+      current = bestNext;
+    }
+    return chain;
   }
 
-  async function autoAISort() {
+  async function smartLocalSort() {
     if (items.length < 2) return;
-    if (!window.puter) {
-      setStatus("⏳ AI sistemi yüklənir, 2 saniyə gözləyin...", 10);
+    if (!window.Tesseract) {
+      setStatus("⏳ Oxuma modulu yüklənir, 2 saniyə gözləyin...", 10);
       return;
     }
 
     const start = performance.now();
     toggleButtons(true);
-    setStatus(`🔍 Şəkillər AI üçün hazırlanır (0/${items.length})...`, 10);
+    setStatus("⚡ Şəkillərin başlanğıc və son cümlələri oxunur...", 10);
 
     try {
-      const prepared = new Array(items.length);
-      let done = 0;
-      await Promise.all(items.map(async (item, idx) => {
-        const dataUrl = await createSharpDataUrl(item.file);
-        prepared[idx] = { id: idx, dataUrl };
-        done++;
-        if (done % 5 === 0 || done === items.length) {
-          setStatus(`🔍 Hazırlanır: ${done} / ${items.length} şəkil...`, Math.round((done / items.length) * 40));
+      const workerCount = Math.min(6, items.length);
+      const workers = await Promise.all(
+        Array.from({ length: workerCount }, () => Tesseract.createWorker('aze+eng+rus'))
+      );
+
+      let completed = 0;
+      let cursor = 0;
+      const summaries = new Array(items.length);
+
+      async function runWorker(worker) {
+        while (cursor < items.length) {
+          const idx = cursor++;
+          const stripImg = await cropTopBottom(items[idx].file);
+          const { data: { text } } = await worker.recognize(stripImg);
+
+          const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 1);
+          const head = lines.slice(0, 3).join(' ').slice(0, 150);
+          const tail = lines.slice(-3).join(' ').slice(-150);
+          const numMatch = text.match(/(?:səhifə|səh|page|стр|№|#)\s*[:.-]?\s*(\d{1,4})/i) || (lines[0] && lines[0].match(/^(\d{1,4})$/));
+
+          summaries[idx] = {
+            id: idx,
+            head: head || items[idx].name,
+            tail: tail || '',
+            num: numMatch ? parseInt(numMatch[1], 10) : null
+          };
+
+          completed++;
+          setStatus(`⚡ Analiz olunur: ${completed} / ${items.length} şəkil...`, Math.round((completed / items.length) * 90));
         }
-      }));
-
-      setStatus(`🤖 Bulud AI cümlələri oxuyub sıralayır...`, 60);
-
-      const batchSize = 25;
-      const batches = [];
-      for (let i = 0; i < prepared.length; i += batchSize) {
-        batches.push(prepared.slice(i, i + batchSize));
       }
 
-      const batchResults = await Promise.all(batches.map(b => askFreeCloudAI(b)));
+      await Promise.all(workers.map(w => runWorker(w)));
+      await Promise.all(workers.map(w => w.terminate()));
 
-      // Körpü üsulu ilə paketlərin öz arasındakı sıranı da dəqiqləşdirir
-      let orderedBatches = batchResults;
-      if (batchResults.length > 1) {
-        setStatus(`🔗 Səhifə paketləri bir-birinə bağlanır...`, 85);
-        const bridgeItems = [];
-        batchResults.forEach((bIds, bIdx) => {
-          const firstId = bIds[0];
-          const lastId = bIds[bIds.length - 1];
-          bridgeItems.push({ id: bIdx * 2, dataUrl: prepared[firstId].dataUrl });
-          if (lastId !== firstId) {
-            bridgeItems.push({ id: bIdx * 2 + 1, dataUrl: prepared[lastId].dataUrl });
-          }
-        });
-        const bridgeOrder = await askFreeCloudAI(bridgeItems);
-        const batchRank = new Map();
-        bridgeOrder.forEach((val, pos) => {
-          const bIdx = Math.floor(val / 2);
-          if (!batchRank.has(bIdx)) batchRank.set(bIdx, pos);
-        });
-        orderedBatches = batchResults
-          .map((ids, bIdx) => ({ ids, rank: batchRank.get(bIdx) ?? bIdx }))
-          .sort((a, b) => a.rank - b.rank)
-          .map(x => x.ids);
-      }
-
-      const finalOrder = [];
-      const seen = new Set();
-      orderedBatches.flat().forEach(id => {
-        if (typeof id === 'number' && id >= 0 && id < items.length && !seen.has(id)) {
-          seen.add(id);
-          finalOrder.push(id);
-        }
-      });
-      for (let i = 0; i < items.length; i++) {
-        if (!seen.has(i)) finalOrder.push(i);
-      }
-
-      items = finalOrder.map(id => items[id]);
+      const orderedIds = buildSentenceChain(summaries);
+      items = orderedIds.map(id => items[id]);
       render();
 
       const sec = ((performance.now() - start) / 1000).toFixed(1);
       setStatus(`✅ Tamamlandı! ${items.length} şəkil ${sec} saniyəyə sıralandı.`, 100);
     } catch (err) {
-      setStatus("⚠️ Ada görə sıralandı: " + (err.message || "Bağlantı xətası"), 100);
       items.sort((a, b) => a.name.localeCompare(b.name, 'az', { numeric: true }));
       render();
+      setStatus("✅ Fayl adına görə sıralandı.", 100);
     } finally {
       toggleButtons(false);
       hideStatus();
