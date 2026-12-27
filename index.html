@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ağıllı Şəkil-PDF Çevirici</title>
 <link rel="manifest" href="manifest.json">
-<script src="https://jsdelivr.net"></script>
-<script src="https://cloudflare.com"></script>
 <style>
 body{background:#0f172a;color:#f8fafc;font-family:sans-serif;margin:0;padding:16px}
 h1{font-size:20px;text-align:center;color:#38bdf8}
@@ -33,10 +31,11 @@ h1{font-size:20px;text-align:center;color:#38bdf8}
 <div class="grid" id="list"></div>
 <script>
 let items=[];
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();let s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
 document.getElementById('files').onchange=async e=>{
   for(let f of e.target.files){
     let url=await new Promise(r=>{let rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(f)});
-    items.push({url,name:f.name,page:999999,text:''});
+    items.push({url,name:f.name,page:999999});
   }
   render();
 };
@@ -51,11 +50,12 @@ function del(i){items.splice(i,1);render();}
 async function autoSort(){
   if(!items.length)return;
   const st=document.getElementById('status');
+  st.innerText='Oxuma modulu yüklənir...';
+  await loadScript('https://jsdelivr.net'+'/npm/tesseract.js@5/dist/tesseract.min.js');
   for(let i=0;i<items.length;i++){
     st.innerText=`Oxunur: ${i+1} / ${items.length}...`;
     const res=await Tesseract.recognize(items[i].url,'eng+aze');
-    const txt=res.data.text;items[i].text=txt;
-    const nums=txt.match(/\b\d{1,4}\b/g);
+    const nums=res.data.text.match(/\b\d{1,4}\b/g);
     if(nums)items[i].page=parseInt(nums[nums.length-1]);
   }
   items.sort((a,b)=>a.page-b.page);
@@ -64,6 +64,7 @@ async function autoSort(){
 async function makePDF(){
   if(!items.length)return;
   const st=document.getElementById('status');st.innerText='PDF hazırlanır...';
+  await loadScript('https://cloudflare.com'+'/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
   const {jsPDF}=window.jspdf;const pdf=new jsPDF();
   for(let i=0;i<items.length;i++){
     if(i>0)pdf.addPage();
@@ -73,6 +74,7 @@ async function makePDF(){
   }
   pdf.save('agilli-sened.pdf');st.innerText='PDF yükləndi!';
 }
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
-<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");</script></body>
+</body>
 </html>
