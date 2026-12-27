@@ -74,5 +74,5 @@ async function makePDF(){
   pdf.save('agilli-sened.pdf');st.innerText='PDF yükləndi!';
 }
 </script>
-</body>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");</script></body>
 </html>
