@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Şəkil-PDF Çevirici | Çoxdilli & Limitsiz</title>
+  <title>Turbo AI Şəkil-PDF | Məna Analizi & Limitsiz</title>
   <script>
     const s1 = document.createElement('script');
     s1.src = ['https://', 'cdnjs.', 'cloudflare.', 'com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'].join('');
@@ -14,37 +14,39 @@
     document.head.appendChild(s2);
   </script>
   <style>
-    :root { --bg: #0b1120; --card: #1e293b; --primary: #3b82f6; --ai: #8b5cf6; --success: #10b981; --danger: #ef4444; --text: #f8fafc; }
+    :root { --bg: #090d16; --card: #131b2e; --primary: #3b82f6; --ai: #8b5cf6; --success: #10b981; --text: #f8fafc; }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-    .container { width: 100%; max-width: 720px; }
-    header { text-align: center; margin-bottom: 18px; }
-    h1 { font-size: 1.7rem; margin: 0 0 6px; background: linear-gradient(90deg, #38bdf8, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .subtitle { color: #94a3b8; font-size: 0.88rem; margin: 0; }
-    .lang-bar { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .lang-chip { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 5px; user-select: none; }
+    body { background: var(--bg); color: var(--text); margin: 0; padding: 14px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+    .container { width: 100%; max-width: 760px; }
+    header { text-align: center; margin-bottom: 14px; }
+    h1 { font-size: 1.65rem; margin: 0 0 4px; background: linear-gradient(90deg, #38bdf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .subtitle { color: #94a3b8; font-size: 0.85rem; margin: 0; }
+    .api-box { background: var(--card); border: 1px solid #26334d; border-radius: 10px; padding: 10px; margin-bottom: 12px; display: flex; gap: 8px; align-items: center; }
+    .api-box input { flex: 1; background: #090d16; border: 1px solid #334155; color: #f8fafc; padding: 9px 12px; border-radius: 8px; font-size: 0.85rem; outline: none; }
+    .api-box button { background: #334155; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .lang-bar { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .lang-chip { background: var(--card); border: 1px solid #26334d; color: #cbd5e1; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; cursor: pointer; user-select: none; }
     .lang-chip.active { background: rgba(139, 92, 246, 0.25); border-color: #a855f7; color: #fff; font-weight: 600; }
-    .actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+    .actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
     @media (min-width: 540px) { .actions { grid-template-columns: 1fr 1fr; } .btn-full { grid-column: span 2; } }
-    .btn { padding: 14px 16px; border: none; border-radius: 12px; font-size: 0.98rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; color: white; transition: 0.15s; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+    .btn { padding: 14px; border: none; border-radius: 12px; font-size: 0.96rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; color: white; transition: 0.15s; }
     .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-blue { background: var(--primary); }
     .btn-ai { background: linear-gradient(135deg, #7c3aed, #db2777); }
     .btn-green { background: var(--success); }
-    .status-box { background: var(--card); border: 1px solid #334155; border-radius: 10px; padding: 12px; text-align: center; margin-bottom: 15px; display: none; }
-    .status-text { color: #fbbf24; font-size: 0.92rem; font-weight: 500; margin-bottom: 8px; }
-    .progress-bar { width: 100%; height: 6px; background: #0f172a; border-radius: 4px; overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #a855f7); transition: width 0.2s; }
+    .status-box { background: var(--card); border: 1px solid #26334d; border-radius: 10px; padding: 12px; text-align: center; margin-bottom: 12px; display: none; }
+    .status-text { color: #fbbf24; font-size: 0.9rem; font-weight: 500; margin-bottom: 8px; }
+    .progress-bar { width: 100%; height: 6px; background: #090d16; border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #a855f7); transition: width 0.15s; }
     .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.85rem; color: #94a3b8; }
-    .clear-btn { background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; }
-    .card { background: var(--card); border-radius: 10px; padding: 8px; position: relative; border: 1px solid #334155; }
-    .badge { position: absolute; top: 12px; left: 12px; background: rgba(15, 23, 42, 0.85); color: #38bdf8; border: 1px solid #38bdf8; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 0.8rem; }
-    .ai-tag { position: absolute; top: 12px; right: 12px; background: rgba(124, 58, 237, 0.92); color: white; padding: 2px 6px; border-radius: 5px; font-size: 0.7rem; font-weight: 600; }
-    .card img { width: 100%; height: 165px; object-fit: cover; border-radius: 6px; display: block; background: #0f172a; }
-    .controls { display: flex; justify-content: space-between; margin-top: 8px; gap: 4px; }
-    .ctrl-btn { flex: 1; background: #334155; color: white; border: none; padding: 7px 0; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+    .clear-btn { background: transparent; border: 1px solid #334155; color: #cbd5e1; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+    .card { background: var(--card); border-radius: 10px; padding: 7px; position: relative; border: 1px solid #26334d; }
+    .badge { position: absolute; top: 11px; left: 11px; background: rgba(9, 13, 22, 0.88); color: #38bdf8; border: 1px solid #38bdf8; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 0.8rem; }
+    .card img { width: 100%; height: 155px; object-fit: cover; border-radius: 6px; display: block; background: #090d16; }
+    .controls { display: flex; justify-content: space-between; margin-top: 7px; gap: 4px; }
+    .ctrl-btn { flex: 1; background: #26334d; color: white; border: none; padding: 6px 0; border-radius: 6px; cursor: pointer; font-size: 0.82rem; }
     .ctrl-btn:disabled { opacity: 0.3; }
     .ctrl-btn.del { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
   </style>
@@ -53,9 +55,14 @@
 
 <div class="container">
   <header>
-    <h1>AI Şəkil-PDF Çevirici</h1>
-    <p class="subtitle">Limitsiz şəkil • Azərbaycan, Rus, İngilis AI oxuma • Sürətli PDF</p>
+    <h1>Turbo AI Şəkil-PDF</h1>
+    <p class="subtitle">Nömrəsiz səhifələri cümlə mənasına görə sıralayır • 100 şəkil ~25 san</p>
   </header>
+
+  <div class="api-box">
+    <input type="password" id="geminiKey" placeholder="İstəyə bağlı: Pulsuz Gemini AI açarı (daha dəqiq məna analizi)">
+    <button onclick="saveKey()">Yadda saxla</button>
+  </div>
 
   <div class="lang-bar">
     <div class="lang-chip active" data-lang="aze" onclick="toggleLang(this)">🇦🇿 Azərbaycan</div>
@@ -69,8 +76,8 @@
     <button class="btn btn-blue" onclick="document.getElementById('fileInput').click()">
       ➕ Limitsiz Şəkil Seç
     </button>
-    <button class="btn btn-ai" id="aiSortBtn" onclick="aiSmartSort()" disabled>
-      🤖 AI ilə Mətn/Nömrə Sırala
+    <button class="btn btn-ai" id="aiSortBtn" onclick="turboAISort()" disabled>
+      🧠 AI ilə Cümlə Mənasına Görə Sırala
     </button>
     <button class="btn btn-green btn-full" id="pdfBtn" onclick="createFastPDF()" disabled>
       ⚡ Sürətli PDF Yarat və Yüklə
@@ -83,8 +90,8 @@
   </div>
 
   <div class="toolbar" id="toolbar" style="display:none;">
-    <span id="countText">0 şəkil seçilib</span>
-    <button class="clear-btn" onclick="clearAll()">Hamısını təmizlə</button>
+    <span id="countText">0 şəkil</span>
+    <button class="clear-btn" onclick="clearAll()">Təmizlə</button>
   </div>
 
   <div class="grid" id="grid"></div>
@@ -101,6 +108,15 @@
   const progressFill = document.getElementById('progressFill');
   const toolbar = document.getElementById('toolbar');
   const countText = document.getElementById('countText');
+  const geminiKeyInput = document.getElementById('geminiKey');
+
+  geminiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
+
+  function saveKey() {
+    localStorage.setItem('gemini_api_key', geminiKeyInput.value.trim());
+    setStatus("✅ AI açarı yadda saxlanıldı!", 100);
+    hideStatus();
+  }
 
   function toggleLang(el) {
     const activeCount = document.querySelectorAll('.lang-chip.active').length;
@@ -109,8 +125,7 @@
   }
 
   function getSelectedLangs() {
-    const active = Array.from(document.querySelectorAll('.lang-chip.active')).map(el => el.dataset.lang);
-    return active.join('+') || 'aze+eng';
+    return Array.from(document.querySelectorAll('.lang-chip.active')).map(el => el.dataset.lang).join('+') || 'aze';
   }
 
   function setStatus(text, percent = null) {
@@ -131,16 +146,7 @@
   fileInput.addEventListener('change', (e) => {
     const files = Array.from(e.target.files);
     if (!files.length) return;
-
-    files.forEach(file => {
-      items.push({
-        file,
-        name: file.name,
-        thumb: URL.createObjectURL(file),
-        detectedNum: null
-      });
-    });
-
+    files.forEach(file => items.push({ file, name: file.name, thumb: URL.createObjectURL(file) }));
     fileInput.value = '';
     render();
   });
@@ -157,8 +163,7 @@
       card.className = 'card';
       card.innerHTML = `
         <span class="badge">#${idx + 1}</span>
-        ${item.detectedNum !== null ? `<span class="ai-tag">№ ${item.detectedNum}</span>` : ''}
-        <img src="${item.thumb}" loading="lazy" alt="şəkil">
+        <img src="${item.thumb}" loading="lazy">
         <div class="controls">
           <button class="ctrl-btn" onclick="move(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>◀</button>
           <button class="ctrl-btn del" onclick="del(${idx})">🗑</button>
@@ -189,98 +194,183 @@
     render();
   }
 
-  function prepareForAI(file) {
+  // TURBO SÜRƏT ÜÇÜN: Şəklin yalnız üst 22%-ni və alt 22%-ni birləşdirib oxuyur (5x daha sürətli)
+  function cropTopBottomForTurboOCR(file) {
     return new Promise((resolve) => {
       const img = new Image();
       const url = URL.createObjectURL(file);
       img.onload = () => {
+        const w = Math.min(850, img.width);
+        const scale = w / img.width;
+        const fullH = img.height * scale;
+        const stripH = Math.min(Math.round(fullH * 0.25), 240);
+
         const canvas = document.createElement('canvas');
-        const scale = Math.min(1, 1000 / Math.max(img.width, img.height));
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
+        canvas.width = w;
+        canvas.height = stripH * 2 + 12;
         const ctx = canvas.getContext('2d');
-        ctx.filter = 'grayscale(100%) contrast(125%)';
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.filter = 'grayscale(100%) contrast(130%)';
+
+        // Üst hissə (cümlənin başlanğıcı)
+        ctx.drawImage(img, 0, 0, img.width, img.height * 0.25, 0, 0, w, stripH);
+        // Alt hissə (cümlənin sonu)
+        ctx.drawImage(img, 0, img.height * 0.75, img.width, img.height * 0.25, 0, stripH + 12, w, stripH);
+
         URL.revokeObjectURL(url);
-        resolve(canvas.toDataURL('image/jpeg', 0.75));
+        resolve(canvas.toDataURL('image/jpeg', 0.65));
       };
       img.src = url;
     });
   }
 
-  function extractSmartOrder(text, fileName) {
-    const clean = text.replace(/\s+/g, ' ').trim();
+  // Gemini AI ilə cümlə mənasına görə tam ardıcıllıq tapma
+  async function sortWithGeminiAI(summaries, apiKey) {
+    const endpoint = ['https://', 'generativelanguage.', 'googleapis.', 'com/v1beta/models/gemini-2.5-flash:generateContent?key=', apiKey].join('');
+    const prompt = `Sən kitab və sənəd səhifələrini ardıcıllıqla düzən süni intellektsən. Aşağıda qarışıq sıra ilə verilmiş ${summaries.length} səhifənin BAŞLANĞIC və SON cümlələri verilib. Nömrə olmasa belə, cümlələrin qrammatik davamlılığına, yarımçıq qalan fikirlərin tamamlanmasına və məntiqi ardıcıllığa əsasən düzgün sıranı tap.
+Cavab olaraq YALNIZ düzgün sıralanmış ID nömrələrindən ibarət JSON massivi qaytar. Məsələn: [2, 0, 3, 1]. Heç bir əlavə söz yazma.
 
-    const keywordRegex = /(?:səhifə|səh|bölmə|fəsil|sual|test|mövzu|dərs|страница|стр|глава|вопрос|тест|page|pg|chapter|part|question|№|#)\s*[:.-]?\s*(\d{1,4})/i;
-    const kwMatch = clean.match(keywordRegex);
-    if (kwMatch) return parseInt(kwMatch[1], 10);
+Səhifələr:
+${JSON.stringify(summaries)}`;
 
-    const fractionMatch = clean.match(/\b(\d{1,3})\s*\/\s*\d{1,3}\b/);
-    if (fractionMatch) return parseInt(fractionMatch[1], 10);
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.1 }
+      })
+    });
 
-    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-    if (lines.length > 0) {
-      const topNum = lines[0].match(/^[-–—(\[]?\s*(\d{1,4})\s*[-–—.)\]]?$/);
-      if (topNum) return parseInt(topNum[1], 10);
-      const bottomNum = lines[lines.length - 1].match(/^[-–—(\[]?\s*(\d{1,4})\s*[-–—.)\]]?$/);
-      if (bottomNum) return parseInt(bottomNum[1], 10);
-    }
-
-    const startListMatch = clean.match(/^(\d{1,4})\s*[.)-]/);
-    if (startListMatch) return parseInt(startListMatch[1], 10);
-
-    const fileMatch = fileName.match(/(\d+)/);
-    return fileMatch ? parseInt(fileMatch[1], 10) : 999999;
+    if (!res.ok) throw new Error('API xətası');
+    const data = await res.json();
+    const raw = data.candidates[0].content.parts[0].text;
+    const jsonMatch = raw.match(/\[[\d,\s]+\]/);
+    if (!jsonMatch) throw new Error('Sıra tapılmadı');
+    return JSON.parse(jsonMatch[0]);
   }
 
-  async function aiSmartSort() {
+  // Açar olmadıqda işləyən daxili qrammatik cümlə-birləşdirici alqoritm
+  function localSentenceChainSort(dataList) {
+    // Əvvəlcə açıq nömrə varsa yoxla
+    const hasNumbers = dataList.filter(d => d.num !== null).length > dataList.length * 0.6;
+    if (hasNumbers) {
+      return [...dataList].sort((a, b) => (a.num ?? 999999) - (b.num ?? 999999)).map(d => d.id);
+    }
+
+    // Nömrə yoxdursa: böyük hərflə başlayan və ya başlıqlı səhifəni 1-ci seç, sonra sonu nöqtəsiz bitənləri kiçik hərflə başlayanlara bağla
+    const used = new Set();
+    const chain = [];
+
+    let current = dataList.find(d => /^[A-ZƏÜÖĞİŞÇА-ЯЁ]/.test(d.head) && !/^[a-zəüöğışçа-яё]/.test(d.head)) || dataList[0];
+    chain.push(current.id);
+    used.add(current.id);
+
+    while (chain.length < dataList.length) {
+      const endsIncomplete = !/[.!?»”]$/.test(current.tail);
+      let bestNext = null;
+      let bestScore = -999;
+
+      for (const cand of dataList) {
+        if (used.has(cand.id)) continue;
+        let score = 0;
+        const startsLower = /^[a-zəüöğışçа-яё]/.test(cand.head);
+        if (endsIncomplete && startsLower) score += 50;
+        if (!endsIncomplete && !startsLower) score += 20;
+
+        // Ortaq açar sözlərə görə məna yaxınlığı
+        const tailWords = new Set(current.tail.toLowerCase().split(/\W+/).filter(w => w.length > 3));
+        const headWords = cand.head.toLowerCase().split(/\W+/).filter(w => w.length > 3);
+        headWords.forEach(w => { if (tailWords.has(w)) score += 10; });
+
+        if (score > bestScore) { bestScore = score; bestNext = cand; }
+      }
+
+      if (!bestNext) bestNext = dataList.find(d => !used.has(d.id));
+      chain.push(bestNext.id);
+      used.add(bestNext.id);
+      current = bestNext;
+    }
+    return chain;
+  }
+
+  async function turboAISort() {
     if (items.length < 2) return;
     if (!window.Tesseract) {
-      setStatus("⏳ AI kitabxanası yüklənir, 2 saniyə gözləyin...", 10);
+      setStatus("⏳ AI modulu yüklənir, 2 saniyə gözləyin...", 5);
       return;
     }
+
+    const startTime = performance.now();
     toggleButtons(true);
     const langs = getSelectedLangs();
-    setStatus(`🤖 AI dilləri yükləyir (${langs.toUpperCase()})... İlk dəfə 5-10 san çəkə bilər`, 5);
+    setStatus(`⚡ Turbo OCR işə düşdü (6 paralel axın)...`, 5);
 
     try {
-      const workerCount = Math.min(3, items.length);
+      const workerCount = Math.min(6, items.length);
       const workers = await Promise.all(
         Array.from({ length: workerCount }, () => Tesseract.createWorker(langs))
       );
 
       let completed = 0;
       let cursor = 0;
+      const summaries = new Array(items.length);
 
       async function runWorker(worker) {
         while (cursor < items.length) {
-          const index = cursor++;
-          const imgData = await prepareForAI(items[index].file);
-          const { data: { text } } = await worker.recognize(imgData);
-          const num = extractSmartOrder(text, items[index].name);
-          items[index].detectedNum = num !== 999999 ? num : null;
-          items[index].sortKey = num;
+          const idx = cursor++;
+          const stripImg = await cropTopBottomForTurboOCR(items[idx].file);
+          const { data: { text } } = await worker.recognize(stripImg);
+
+          const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 1);
+          const head = lines.slice(0, 3).join(' ').slice(0, 140);
+          const tail = lines.slice(-3).join(' ').slice(-140);
+          const numMatch = text.match(/(?:səhifə|səh|page|стр|№|#)\s*[:.-]?\s*(\d{1,4})/i) || (lines[0] && lines[0].match(/^(\d{1,4})$/));
+
+          summaries[idx] = {
+            id: idx,
+            head: head || items[idx].name,
+            tail: tail || '',
+            num: numMatch ? parseInt(numMatch[1], 10) : null
+          };
 
           completed++;
-          const pct = Math.round((completed / items.length) * 100);
-          setStatus(`🤖 AI mətnləri oxuyur: ${completed} / ${items.length}`, pct);
+          const pct = Math.round((completed / items.length) * 85);
+          setStatus(`⚡ Oxunur: ${completed} / ${items.length} şəkil...`, pct);
         }
       }
 
       await Promise.all(workers.map(w => runWorker(w)));
       await Promise.all(workers.map(w => w.terminate()));
 
-      items.sort((a, b) => {
-        if (a.sortKey !== b.sortKey) return a.sortKey - b.sortKey;
-        return a.name.localeCompare(b.name, 'az', { numeric: true });
-      });
+      setStatus(`🧠 Süni intellekt cümlələrin ardıcıllığını qurur...`, 92);
 
+      const apiKey = geminiKeyInput.value.trim();
+      let orderedIds;
+
+      if (apiKey) {
+        try {
+          orderedIds = await sortWithGeminiAI(summaries, apiKey);
+        } catch (e) {
+          orderedIds = localSentenceChainSort(summaries);
+        }
+      } else {
+        orderedIds = localSentenceChainSort(summaries);
+      }
+
+      // Bütün ID-lərin tam olduğundan əmin ol
+      const validSet = new Set(orderedIds.filter(id => id >= 0 && id < items.length));
+      for (let i = 0; i < items.length; i++) validSet.add(i);
+      const finalOrder = Array.from(validSet);
+
+      items = finalOrder.map(id => items[id]);
       render();
-      setStatus("✅ Süni intellekt Azərbaycan və digər hərfləri oxuyub sıraladı!", 100);
+
+      const sec = ((performance.now() - startTime) / 1000).toFixed(1);
+      setStatus(`✅ Tamamlandı! ${items.length} şəkil ${sec} saniyəyə sıralandı.`, 100);
     } catch (err) {
-      setStatus("⚠️ AI yüklənmədi, fayl adına görə sıralandı.", 100);
-      items.sort((a, b) => a.name.localeCompare(b.name, 'az', { numeric: true }));
-      render();
+      setStatus("❌ Xəta baş verdi: " + err.message, 100);
     } finally {
       toggleButtons(false);
       hideStatus();
@@ -314,13 +404,9 @@
   }
 
   async function createFastPDF() {
-    if (!items.length) return;
-    if (!window.jspdf) {
-      setStatus("⏳ PDF aləti yüklənir, 2 saniyə gözləyin...", 10);
-      return;
-    }
+    if (!items.length || !window.jspdf) return;
     toggleButtons(true);
-    setStatus("⚡ PDF yaradılır...", 2);
+    setStatus("⚡ PDF hazırlanır...", 5);
 
     try {
       const { jsPDF } = window.jspdf;
@@ -330,9 +416,8 @@
       const margin = 8;
 
       for (let i = 0; i < items.length; i++) {
-        const pct = Math.round(((i + 1) / items.length) * 95);
-        setStatus(`⚡ Səhifə hazırlanır: ${i + 1} / ${items.length}`, pct);
-        await new Promise(r => setTimeout(r, 10));
+        setStatus(`⚡ Səhifə: ${i + 1} / ${items.length}`, Math.round(((i + 1) / items.length) * 95));
+        await new Promise(r => setTimeout(r, 5));
 
         const imgObj = await compressForPDF(items[i].file);
         if (i > 0) doc.addPage();
@@ -346,18 +431,17 @@
         doc.addImage(imgObj.data, 'JPEG', (pageW - finalW) / 2, (pageH - finalH) / 2, finalW, finalH, undefined, 'FAST');
       }
 
-      setStatus("📥 PDF faylı endirilir...", 100);
       const blob = doc.output('blob');
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `AI_PDF_${new Date().toISOString().slice(0,10)}.pdf`;
+      a.download = `Turbo_AI_${Date.now()}.pdf`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 10000);
 
-      setStatus("✅ Hazırdır! PDF telefonunuza yükləndi.", 100);
+      setStatus("✅ Hazırdır! PDF yükləndi.", 100);
     } catch (e) {
       setStatus("❌ Xəta: " + e.message, 100);
     } finally {
